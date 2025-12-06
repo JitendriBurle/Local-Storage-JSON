@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta-name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+</head>
+<body>
+
+    <h2>Notes App</h2>
+
+    <!-- Text area for writing notes -->
+    <textarea id="notesBox" rows="10" cols="50" placeholder="Write your notes here..."></textarea>
+    <br><br>
+
+    <!-- Buttons -->
+    <button id="saveBtn">Save Notes</button>
+    <button id="loadBtn">Load Notes</button>
+    <button id="clearBtn">Clear Notes</button>
+
+    <script>
+        // Load saved notes automatically on page load
+        window.addEventListener("load", function () {
+            let savedNotes = localStorage.getItem("userNotes");
+            if (savedNotes) {
+                document.getElementById("notesBox").value = savedNotes;
+            }
+        });
+
+        // Save notes to localStorage
+        document.getElementById("saveBtn").addEventListener("click", function () {
+            let notes = document.getElementById("notesBox").value;
+
+            // Prevent saving empty text
+            if (notes.trim() === "") {
+                alert("Cannot save empty notes.");
+                return;
+            }
+
+            localStorage.setItem("userNotes", notes);
+            alert("Notes saved.");
+        });
+
+        // Load notes when button is clicked
+        document.getElementById("loadBtn").addEventListener("click", function () {
+            let savedNotes = localStorage.getItem("userNotes");
+
+            if (savedNotes) {
+                document.getElementById("notesBox").value = savedNotes;
+            } else {
+                alert("No saved notes found.");
+            }
+        });
+
+        // Clear notes from both textarea and localStorage
+        document.getElementById("clearBtn").addEventListener("click", function () {
+            localStorage.removeItem("userNotes");
+            document.getElementById("notesBox").value = "";
+            alert("Notes cleared.");
+        });
+    </script>
+
+</body>
+</html>

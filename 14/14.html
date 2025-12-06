@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 500px;
+            margin: auto;
+            padding-top: 30px;
+        }
+
+        #taskList li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin-bottom: 5px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        button {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Todo List</h2>
+
+    <!-- Input for adding new task -->
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button id="addBtn">Add</button>
+
+    <br><br>
+
+    <!-- Search bar -->
+    <input type="text" id="searchInput" placeholder="Search tasks...">
+
+    <ul id="taskList"></ul>
+
+    <script>
+        // Retrieve tasks from localStorage or initialize empty array
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        // Function to save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        // Render tasks to the UI
+        function renderTasks(filterText = "") {
+            let taskList = document.getElementById("taskList");
+            taskList.innerHTML = "";
+
+            tasks
+                .filter(task => task.text.toLowerCase().includes(filterText.toLowerCase()))
+                .forEach(task => {
+                    let li = document.createElement("li");
+
+                    let span = document.createElement("span");
+                    span.textContent = task.text;
+
+                    // Apply completed styling
+                    if (task.completed) {
+                        span.classList.add("completed");
+                    }
+
+                    // Toggle complete button
+                    let completeBtn = document.createElement("button");
+                    completeBtn.textContent = "Done";
+                    completeBtn.onclick = function () {
+                        task.completed = !task.completed;
+                        saveTasks();
+                        renderTasks(document.getElementById("searchInput").value);
+                    };
+
+                    // Delete button
+                    let deleteBtn = document.createElement("button");
+                    deleteBtn.textContent = "Delete";
+                    deleteBtn.onclick = function () {
+                        tasks = tasks.filter(t => t.id !== task.id);
+                        saveTasks();
+                        renderTasks(document.getElementById("searchInput").value);
+                    };
+
+                    li.appendChild(span);
+                    li.appendChild(completeBtn);
+                    li.appendChild(deleteBtn);
+
+                    taskList.appendChild(li);
+                });
+        }
+
+        // Add new task
+        document.getElementById("addBtn").addEventListener("click", function () {
+            let text = document.getElementById("taskInput").value.trim();
+
+            if (text === "") {
+                alert("Task cannot be empty.");
+                return;
+            }
+
+            let newTask = {
+                id: Date.now(),  // unique ID
+                text: text,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            saveTasks();
+            renderTasks();
+
+            document.getElementById("taskInput").value = "";
+        });
+
+        // Search tasks in real-time
+        document.getElementById("searchInput").addEventListener("input", function () {
+            renderTasks(this.value);
+        });
+
+        // Initial render
+        renderTasks();
+    </script>
+
+</body>
+</html>
